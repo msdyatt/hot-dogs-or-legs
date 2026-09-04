@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🌭 Hot Dogs or Legs? 🦵</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: radial-gradient(ellipse at top, #1a1a2e 0%, #0a0a0a 70%);
+        }
+
+        .spotlight {
+            position: fixed;
+            top: -50%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, rgba(255, 215, 0, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+            animation: spotlight-pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes spotlight-pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        #game {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd700 0%, #ff6b6b 50%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 4px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .score-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 24px;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .score-value {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #ffd700;
+        }
+
+        .score-label {
+            font-size: 0.7rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-container {
+            width: 100%;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            width: 100%;
+            aspect-ratio: 4/5;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            background: #1a1a1a;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card.swipe-left {
+            transform: translateX(-150%) rotate(-30deg);
+            opacity: 0;
+        }
+
+        .card.swipe-right {
+            transform: translateX(150%) rotate(30deg);
+            opacity: 0;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            pointer-events: none;
+        }
+
+        .card-number {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .question-mark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 6rem;
+            font-weight: 900;
+            color: rgba(255, 215, 0, 0.2);
+            pointer-events: none;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 18px 20px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-hotdog {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(238, 90, 36, 0.3);
+        }
+
+        .btn-hotdog:hover {
+            box-shadow: 0 12px 35px rgba(238, 90, 36, 0.5);
+        }
+
+        .btn-legs {
+            background: linear-gradient(135deg, #ffd700 0%, #f39c12 100%);
+            color: #000;
+            box-shadow: 0 8px 25px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn-legs:hover {
+            box-shadow: 0 12px 35px rgba(243, 156, 18, 0.5);
+        }
+
+        .btn-icon {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 3rem;
+            font-weight: 900;
+            padding: 20px 40px;
+            border-radius: 20px;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        .feedback.correct {
+            background: rgba(46, 204, 113, 0.9);
+            color: #fff;
+        }
+
+        .feedback.wrong {
+            background: rgba(231, 76, 60, 0.9);
+            color: #fff;
+        }
+
+        .streak {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s ease;
+        }
+
+        .streak.show {
+            opacity: 1;
+            animation: streak-pop 0.5s ease;
+        }
+
+        @keyframes streak-pop {
+            0% { transform: translateX(-50%) scale(0.5); }
+            50% { transform: translateX(-50%) scale(1.2); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        .music-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 50;
+            transition: all 0.2s ease;
+        }
+
+        .music-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .music-toggle.muted {
+            opacity: 0.5;
+        }
+
+        .instructions {
+            text-align: center;
+            color: #666;
+            font-size: 0.75rem;
+            margin-top: auto;
+            padding: 20px 0;
+        }
+
+        .instructions kbd {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.7rem;
+        }
+
+        @media (max-width: 400px) {
+            .title {
+                font-size: 1.6rem;
+            }
+            
+            .btn {
+                padding: 14px 16px;
+                font-size: 0.95rem;
+            }
+            
+            .btn-icon {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="spotlight"></div>
+    
+    <button class="music-toggle muted" id="musicToggle" title="Toggle Music">🔇</button>
+    
+    <div id="game">
+        <div class="header">
+            <h1 class="title">🌭 Hot Dogs or Legs? 🦵</h1>
+            <p class="subtitle">The Ultimate guessing game</p>
+        </div>
+        
+        <div class="scoreboard">
+            <div class="score-item">
+                <div class="score-value" id="correct">0</div>
+                <div class="score-label">Correct</div>
+            </div>
+            <div class="score-item">
+                <div class="score-value" id="streak">0</div>
+                <div class="score-label">Streak</div>
+            </div>
+            <div class="score-item">
+                <div class="score-value" id="total">0</div>
+                <div class="score-label">Total</div>
+            </div>
+        </div>
+        
+        <div class="card-container">
+            <div class="card" id="card">
+                <div class="question-mark">?</div>
+                <img class="card-image" id="cardImage" src="" alt="Is it a hot dog or legs?">
+                <div class="card-overlay"></div>
+                <div class="card-number" id="cardNumber">1 / 10</div>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn btn-legs" id="legsBtn">
+                <span class="btn-icon">🦵</span>
+                Legs
+            </button>
+            <button class="btn btn-hotdog" id="hotdogBtn">
+                <span class="btn-icon">🌭</span>
+                Hot Dog
+            </button>
+        </div>
+        
+        <div class="instructions">
+            <p>Swipe right for <strong>Hot Dog</strong> • Swipe left for <strong>Legs</strong></p>
+            <p style="margin-top: 4px;"><kbd>←</kbd> Legs &nbsp; <kbd>→</kbd> Hot Dog</p>
+        </div>
+    </div>
+    
+    <div class="feedback" id="feedback"></div>
+    <div class="streak" id="streakMsg"></div>
+
+    <script>
+        // ============================================
+        // IMAGE DATABASE
+        // Replace these URLs with real Tumblr images
+        // ============================================
+        const IMAGES = [
+            // Hot dog images (answer: 'hotdog')
+            {
+                url: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80',
+                answer: 'hotdog',
+                hint: 'Classic grill session'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1612392062126-2f5b0ced94e2?w=800&q=80',
+                answer: 'hotdog',
+                hint: 'Close up condiments'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&q=80',
+                answer: 'hotdog',
+                hint: 'Fair food classic'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1551782450-17144efb9c50?w=800&q=80',
+                answer: 'hotdog',
+                hint: 'Street cart style'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1603048297172-c92544798d5a?w=800&q=80',
+                answer: 'hotdog',
+                hint: 'Chili cheese style'
+            },
+            // Legs images (answer: 'legs')
+            {
+                url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
+                answer: 'legs',
+                hint: 'First person walking'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1547447134-cd3f5c716030?w=800&q=80',
+                answer: 'legs',
+                hint: 'Beach day vibes'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=800&q=80',
+                answer: 'legs',
+                hint: 'Ocean waves ahead'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?w=800&q=80',
+                answer: 'legs',
+                hint: 'Sandy toes'
+            },
+            {
+                url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
+                answer: 'legs',
+                hint: 'Paradise found'
+            },
+        ];
+
+        // ============================================
+        // GAME STATE
+        // ============================================
+        let currentIndex = 0;
+        let correct = 0;
+        let streak = 0;
+        let bestStreak = 0;
+        let total = 0;
+        let shuffledImages = [];
+        let isAnimating = false;
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const card = document.getElementById('card');
+        const cardImage = document.getElementById('cardImage');
+        const cardNumber = document.getElementById('cardNumber');
+        const legsBtn = document.getElementById('legsBtn');
+        const hotdogBtn = document.getElementById('hotdogBtn');
+        const feedback = document.getElementById('feedback');
+        const streakMsg = document.getElementById('streakMsg');
+        const correctEl = document.getElementById('correct');
+        const streakEl = document.getElementById('streak');
+        const totalEl = document.getElementById('total');
+        const musicToggle = document.getElementById('musicToggle');
+
+        // ============================================
+        // AUDIO (Game Show Loop)
+        // ============================================
+        let audioCtx = null;
+        let isMuted = true;
+        let nextNoteTime = 0;
+        let noteIndex = 0;
+        let timerID = null;
+
+        // Game show style melody notes (C major pentatonic groove)
+        const melody = [
+            { note: 261.63, duration: 0.15 }, // C4
+            { note: 293.66, duration: 0.15 }, // D4
+            { note: 329.63, duration: 0.15 }, // E4
+            { note: 392.00, duration: 0.30 }, // G4
+            { note: 329.63, duration: 0.15 }, // E4
+            { note: 293.66, duration: 0.15 }, // D4
+            { note: 261.63, duration: 0.30 }, // C4
+            { note: 196.00, duration: 0.15 }, // G3
+            { note: 261.63, duration: 0.15 }, // C4
+            { note: 293.66, duration: 0.15 }, // D4
+            { note: 329.63, duration: 0.30 }, // E4
+            { note: 392.00, duration: 0.15 }, // G4
+            { note: 440.00, duration: 0.30 }, // A4
+            { note: 392.00, duration: 0.15 }, // G4
+            { note: 329.63, duration: 0.30 }, // E4
+        ];
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playNote(freq, duration, time) {
+            if (!audioCtx || isMuted) return;
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.frequency.value = freq;
+            osc.type = 'square';
+            
+            gain.gain.setValueAtTime(0, time);
+            gain.gain.linearRampToValueAtTime(0.08, time + 0.01);
+            gain.gain.linearRampToValueAtTime(0, time + duration);
+            
+            osc.start(time);
+            osc.stop(time + duration + 0.01);
+        }
+
+        function scheduleNote() {
+            if (!audioCtx || isMuted) return;
+            
+            while (nextNoteTime < audioCtx.currentTime + 0.1) {
+                const note = melody[noteIndex % melody.length];
+                playNote(note.note, note.duration, nextNoteTime);
+                nextNoteTime += note.duration;
+                noteIndex++;
+            }
+            
+            timerID = requestAnimationFrame(scheduleNote);
+        }
+
+        function startMusic() {
+            initAudio();
+            isMuted = false;
+            musicToggle.textContent = '🔊';
+            musicToggle.classList.remove('muted');
+            nextNoteTime = audioCtx.currentTime;
+            noteIndex = 0;
+            scheduleNote();
+        }
+
+        function stopMusic() {
+            isMuted = true;
+            musicToggle.textContent = '🔇';
+            musicToggle.classList.add('muted');
+            if (timerID) {
+                cancelAnimationFrame(timerID);
+                timerID = null;
+            }
+        }
+
+        function toggleMusic() {
+            if (isMuted) {
+                startMusic();
+            } else {
+                stopMusic();
+            }
+        }
+
+        // Sound effects
+        function playSound(type) {
+            if (!audioCtx || isMuted) return;
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'correct') {
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.linearRampToValueAtTime(0, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'wrong') {
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.setValueAtTime(150, now + 0.15);
+                osc.type = 'sawtooth';
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'swipe') {
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.linearRampToValueAtTime(400, now + 0.05);
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.linearRampToValueAtTime(0, now + 0.05);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        }
+
+        musicToggle.addEventListener('click', toggleMusic);
+
+        // ============================================
+        // GAME LOGIC
+        // ============================================
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function loadCard() {
+            if (currentIndex >= shuffledImages.length) {
+                endGame();
+                return;
+            }
+            
+            const img = shuffledImages[currentIndex];
+            cardImage.src = img.url;
+            cardImage.onload = () => {
+                card.classList.remove('swipe-left', 'swipe-right');
+            };
+            cardImage.onerror = () => {
+                // Fallback if image fails
+                cardImage.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iMTAwMCI+PHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSIxMDAwIiBmaWxsPSIjMWExYTFhIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSI0OCIgZmlsbD0iIzY2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIExvYWQgRmFpbGVkPC90ZXh0Pjwvc3ZnPg==';
+                card.classList.remove('swipe-left', 'swipe-right');
+            };
+            cardNumber.textContent = `${currentIndex + 1} / ${shuffledImages.length}`;
+            isAnimating = false;
+        }
+
+        function handleAnswer(answer) {
+            if (isAnimating) return;
+            isAnimating = true;
+            
+            const current = shuffledImages[currentIndex];
+            const isCorrect = answer === current.answer;
+            
+            total++;
+            totalEl.textContent = total;
+            
+            if (isCorrect) {
+                correct++;
+                streak++;
+                if (streak > bestStreak) bestStreak = streak;
+                correctEl.textContent = correct;
+                streakEl.textContent = streak;
+                
+                showFeedback('✅', 'correct');
+                playSound('correct');
+                
+                if (streak >= 3) {
+                    showStreak();
+                }
+            } else {
+                streak = 0;
+                streakEl.textContent = streak;
+                
+                showFeedback('❌', 'wrong');
+                playSound('wrong');
+            }
+            
+            // Animate card away
+            if (answer === 'hotdog') {
+                card.classList.add('swipe-right');
+            } else {
+                card.classList.add('swipe-left');
+            }
+            
+            playSound('swipe');
+            
+            setTimeout(() => {
+                currentIndex++;
+                loadCard();
+            }, 400);
+        }
+
+        function showFeedback(text, type) {
+            feedback.textContent = text;
+            feedback.className = `feedback show ${type}`;
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 600);
+        }
+
+        function showStreak() {
+            streakMsg.textContent = `🔥 ${streak} STREAK! 🔥`;
+            streakMsg.classList.add('show');
+            setTimeout(() => {
+                streakMsg.classList.remove('show');
+            }, 1000);
+        }
+
+        function endGame() {
+            const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
+            card.innerHTML = `
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:40px;text-align:center;">
+                    <div style="font-size:4rem;margin-bottom:20px;">🏆</div>
+                    <div style="font-size:1.8rem;font-weight:900;color:#ffd700;margin-bottom:10px;">GAME OVER</div>
+                    <div style="font-size:3rem;font-weight:900;margin-bottom:20px;">${percentage}%</div>
+                    <div style="font-size:1rem;color:#888;margin-bottom:30px;">
+                        ${correct} correct out of ${total}<br>
+                        Best streak: ${bestStreak}
+                    </div>
+                    <button onclick="location.reload()" style="background:linear-gradient(135deg,#ffd700,#f39c12);color:#000;border:none;padding:15px 40px;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;">
+                        Play Again
+                    </button>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // SWIPE HANDLING
+        // ============================================
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchEndX = 0;
+        let touchEndY = 0;
+
+        card.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        card.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const diffX = touchEndX - touchStartX;
+            const diffY = touchEndY - touchStartY;
+            
+            // Must be horizontal swipe
+            if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+                if (diffX > 0) {
+                    handleAnswer('hotdog');
+                } else {
+                    handleAnswer('legs');
+                }
+            }
+        }
+
+        // ============================================
+        // KEYBOARD HANDLING
+        // ============================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                handleAnswer('legs');
+            } else if (e.key === 'ArrowRight') {
+                handleAnswer('hotdog');
+            }
+        });
+
+        // ============================================
+        // BUTTON HANDLERS
+        // ============================================
+        legsBtn.addEventListener('click', () => handleAnswer('legs'));
+        hotdogBtn.addEventListener('click', () => handleAnswer('hotdog'));
+
+        // ============================================
+        // INIT
+        // ============================================
+        shuffledImages = shuffle(IMAGES);
+        loadCard();
+    </script>
+</body>
+</html>
