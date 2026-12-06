@@ -418,8 +418,8 @@
         // ============================================
         // IMAGE DATABASE
         // Local beach scenes are intentionally named neutrally so the answer
-        // is not revealed by the asset filename. The pool is larger than one
-        // round; startGame() samples exactly ROUND_LENGTH images each time.
+        // is not revealed by the asset filename. These are the only images in
+        // the game; buildRound() reshuffles this deck whenever a game starts.
         // ============================================
         const IMAGES = [
             // Supplied beach scenes (answers follow the supplied image pack)
@@ -452,43 +452,6 @@
                 url: 'images/scene-06.png',
                 answer: 'hotdog',
                 hint: 'Beach scene 6'
-            },
-            // Additional free-to-use photos from Pexels
-            {
-                url: 'https://images.pexels.com/photos/3023479/pexels-photo-3023479.jpeg?auto=compress&cs=tinysrgb&w=800',
-                answer: 'hotdog',
-                hint: 'Pexels hot dog 1',
-                source: 'https://www.pexels.com/photo/close-up-photo-of-hot-dog-on-sandwiches-3023479/'
-            },
-            {
-                url: 'https://images.pexels.com/photos/41076395/pexels-photo-41076395.jpeg?auto=compress&cs=tinysrgb&w=800',
-                answer: 'hotdog',
-                hint: 'Pexels hot dog 2',
-                source: 'https://www.pexels.com/photo/close-up-of-a-hot-dog-with-mustard-and-ketchup-41076395/'
-            },
-            {
-                url: 'https://images.pexels.com/photos/25696109/pexels-photo-25696109.jpeg?auto=compress&cs=tinysrgb&w=800',
-                answer: 'hotdog',
-                hint: 'Pexels hot dog 3',
-                source: 'https://www.pexels.com/photo/close-up-of-a-woman-holding-a-hot-dog-with-sauces-25696109/'
-            },
-            {
-                url: 'https://images.pexels.com/photos/28856252/pexels-photo-28856252.jpeg?auto=compress&cs=tinysrgb&w=800',
-                answer: 'legs',
-                hint: 'Pexels legs 1',
-                source: 'https://www.pexels.com/photo/woman-walking-on-sandy-beach-in-summer-28856252/'
-            },
-            {
-                url: 'https://images.pexels.com/photos/17674145/pexels-photo-17674145.jpeg?auto=compress&cs=tinysrgb&w=800',
-                answer: 'legs',
-                hint: 'Pexels legs 2',
-                source: 'https://www.pexels.com/photo/legs-of-woman-on-sea-shore-17674145/'
-            },
-            {
-                url: 'https://images.pexels.com/photos/17774037/pexels-photo-17774037.jpeg?auto=compress&cs=tinysrgb&w=800',
-                answer: 'legs',
-                hint: 'Pexels legs 3',
-                source: 'https://www.pexels.com/photo/human-legs-in-water-17774037/'
             },
         ];
 
@@ -673,6 +636,14 @@
             return arr;
         }
 
+        function buildRound() {
+            const round = [];
+            while (round.length < ROUND_LENGTH) {
+                round.push(...shuffle(IMAGES));
+            }
+            return round.slice(0, ROUND_LENGTH);
+        }
+
         function loadCard() {
             if (currentIndex >= shuffledImages.length) {
                 endGame();
@@ -834,7 +805,7 @@
         // ============================================
         // INIT
         // ============================================
-        shuffledImages = shuffle(IMAGES).slice(0, ROUND_LENGTH);
+        shuffledImages = buildRound();
         loadCard();
     </script>
 </body>
