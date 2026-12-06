@@ -183,6 +183,24 @@
             margin-bottom: 20px;
         }
 
+        .replay-button {
+            background: transparent;
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            color: #ffd700;
+            border-radius: 12px;
+            padding: 10px 22px;
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .replay-button:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: rgba(255, 215, 0, 0.7);
+        }
+
         .btn {
             flex: 1;
             padding: 18px 20px;
@@ -384,6 +402,8 @@
                 Hot Dog
             </button>
         </div>
+
+        <button class="replay-button" id="replayBtn" type="button">↻ Replay</button>
         
         <div class="instructions">
             <p>Swipe right for <strong>Hot Dog</strong> • Swipe left for <strong>Legs</strong></p>
@@ -397,62 +417,82 @@
     <script>
         // ============================================
         // IMAGE DATABASE
-        // Replace these URLs with real Tumblr images
+        // Local beach scenes are intentionally named neutrally so the answer
+        // is not revealed by the asset filename. The pool is larger than one
+        // round; startGame() samples exactly ROUND_LENGTH images each time.
         // ============================================
         const IMAGES = [
-            // Hot dog images (answer: 'hotdog')
+            // Supplied beach scenes (answers follow the supplied image pack)
             {
-                url: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80',
-                answer: 'hotdog',
-                hint: 'Classic grill session'
-            },
-            {
-                url: 'https://images.unsplash.com/photo-1612392062126-2f5b0ced94e2?w=800&q=80',
-                answer: 'hotdog',
-                hint: 'Close up condiments'
-            },
-            {
-                url: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&q=80',
-                answer: 'hotdog',
-                hint: 'Fair food classic'
-            },
-            {
-                url: 'https://images.unsplash.com/photo-1551782450-17144efb9c50?w=800&q=80',
-                answer: 'hotdog',
-                hint: 'Street cart style'
-            },
-            {
-                url: 'https://images.unsplash.com/photo-1603048297172-c92544798d5a?w=800&q=80',
-                answer: 'hotdog',
-                hint: 'Chili cheese style'
-            },
-            // Legs images (answer: 'legs')
-            {
-                url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
+                url: 'images/scene-01.png',
                 answer: 'legs',
-                hint: 'First person walking'
+                hint: 'Beach scene 1'
             },
             {
-                url: 'https://images.unsplash.com/photo-1547447134-cd3f5c716030?w=800&q=80',
-                answer: 'legs',
-                hint: 'Beach day vibes'
+                url: 'images/scene-02.png',
+                answer: 'hotdog',
+                hint: 'Beach scene 2'
             },
             {
-                url: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=800&q=80',
-                answer: 'legs',
-                hint: 'Ocean waves ahead'
+                url: 'images/scene-03.png',
+                answer: 'hotdog',
+                hint: 'Beach scene 3'
             },
             {
-                url: 'https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?w=800&q=80',
+                url: 'images/scene-04.png',
                 answer: 'legs',
-                hint: 'Sandy toes'
+                hint: 'Beach scene 4'
             },
             {
-                url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
+                url: 'images/scene-05.png',
                 answer: 'legs',
-                hint: 'Paradise found'
+                hint: 'Beach scene 5'
+            },
+            {
+                url: 'images/scene-06.png',
+                answer: 'hotdog',
+                hint: 'Beach scene 6'
+            },
+            // Additional free-to-use photos from Pexels
+            {
+                url: 'https://images.pexels.com/photos/3023479/pexels-photo-3023479.jpeg?auto=compress&cs=tinysrgb&w=800',
+                answer: 'hotdog',
+                hint: 'Pexels hot dog 1',
+                source: 'https://www.pexels.com/photo/close-up-photo-of-hot-dog-on-sandwiches-3023479/'
+            },
+            {
+                url: 'https://images.pexels.com/photos/41076395/pexels-photo-41076395.jpeg?auto=compress&cs=tinysrgb&w=800',
+                answer: 'hotdog',
+                hint: 'Pexels hot dog 2',
+                source: 'https://www.pexels.com/photo/close-up-of-a-hot-dog-with-mustard-and-ketchup-41076395/'
+            },
+            {
+                url: 'https://images.pexels.com/photos/25696109/pexels-photo-25696109.jpeg?auto=compress&cs=tinysrgb&w=800',
+                answer: 'hotdog',
+                hint: 'Pexels hot dog 3',
+                source: 'https://www.pexels.com/photo/close-up-of-a-woman-holding-a-hot-dog-with-sauces-25696109/'
+            },
+            {
+                url: 'https://images.pexels.com/photos/28856252/pexels-photo-28856252.jpeg?auto=compress&cs=tinysrgb&w=800',
+                answer: 'legs',
+                hint: 'Pexels legs 1',
+                source: 'https://www.pexels.com/photo/woman-walking-on-sandy-beach-in-summer-28856252/'
+            },
+            {
+                url: 'https://images.pexels.com/photos/17674145/pexels-photo-17674145.jpeg?auto=compress&cs=tinysrgb&w=800',
+                answer: 'legs',
+                hint: 'Pexels legs 2',
+                source: 'https://www.pexels.com/photo/legs-of-woman-on-sea-shore-17674145/'
+            },
+            {
+                url: 'https://images.pexels.com/photos/17774037/pexels-photo-17774037.jpeg?auto=compress&cs=tinysrgb&w=800',
+                answer: 'legs',
+                hint: 'Pexels legs 3',
+                source: 'https://www.pexels.com/photo/human-legs-in-water-17774037/'
             },
         ];
+
+        const ROUND_LENGTH = 10;
 
         // ============================================
         // GAME STATE
@@ -479,6 +519,7 @@
         const streakEl = document.getElementById('streak');
         const totalEl = document.getElementById('total');
         const musicToggle = document.getElementById('musicToggle');
+        const replayBtn = document.getElementById('replayBtn');
 
         // ============================================
         // AUDIO (Game Show Loop)
@@ -653,7 +694,7 @@
         }
 
         function handleAnswer(answer) {
-            if (isAnimating) return;
+            if (isAnimating || currentIndex >= shuffledImages.length) return;
             isAnimating = true;
             
             const current = shuffledImages[currentIndex];
@@ -715,6 +756,8 @@
         }
 
         function endGame() {
+            legsBtn.disabled = true;
+            hotdogBtn.disabled = true;
             const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
             card.innerHTML = `
                 <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:40px;text-align:center;">
@@ -725,8 +768,8 @@
                         ${correct} correct out of ${total}<br>
                         Best streak: ${bestStreak}
                     </div>
-                    <button onclick="location.reload()" style="background:linear-gradient(135deg,#ffd700,#f39c12);color:#000;border:none;padding:15px 40px;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;">
-                        Play Again
+                    <button onclick="replayGame()" style="background:linear-gradient(135deg,#ffd700,#f39c12);color:#000;border:none;padding:15px 40px;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;">
+                        Replay
                     </button>
                 </div>
             `;
@@ -782,10 +825,16 @@
         legsBtn.addEventListener('click', () => handleAnswer('legs'));
         hotdogBtn.addEventListener('click', () => handleAnswer('hotdog'));
 
+        function replayGame() {
+            window.location.reload();
+        }
+
+        replayBtn.addEventListener('click', replayGame);
+
         // ============================================
         // INIT
         // ============================================
-        shuffledImages = shuffle(IMAGES);
+        shuffledImages = shuffle(IMAGES).slice(0, ROUND_LENGTH);
         loadCard();
     </script>
 </body>
