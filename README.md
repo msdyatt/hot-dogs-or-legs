@@ -16,7 +16,7 @@ Get it right and your streak climbs. Get it wrong and it's back to zero. Ten rou
 ## ✨ Features
 
 - **10 rounds** selected from a larger pool of increasingly tricky photos
-- **12 local beach photos** used exclusively as the image deck
+- **15 local beach photos** used exclusively as the image deck
 - **Streak tracking** — hit 3+ in a row for fire
 - **Game-over stats** — percentage, correct count, best streak
 - **Retro game-show soundtrack** — chiptune loop via Web Audio API (toggle with 🔊)
@@ -66,7 +66,7 @@ const IMAGES = [
 
 The game shuffles them automatically each round.
 
-The game shuffles all 12 local photos whenever a game starts and presents 10 questions. The generated additions are designed to be difficult to distinguish at a glance while still having clear labels.
+The game shuffles all 15 local photos whenever a game starts and presents 10 questions. The generated additions use close, matched perspectives to make the labels difficult to distinguish at a glance, with extra leg scenes and no clothing cues.
 
 ## 🎯 Inspiration
 
