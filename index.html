@@ -370,7 +370,7 @@
                 <div class="question-mark">?</div>
                 <img class="card-image" id="cardImage" src="" alt="Is it a hot dog or legs?">
                 <div class="card-overlay"></div>
-                <div class="card-number" id="cardNumber">1 / 10</div>
+                <div class="card-number" id="cardNumber">1 / 16</div>
             </div>
         </div>
         
@@ -397,7 +397,8 @@
     <script>
         // ============================================
         // IMAGE DATABASE
-        // Replace these URLs with real Tumblr images
+        // Local beach scenes are intentionally named neutrally so the answer
+        // is not revealed by the asset filename.
         // ============================================
         const IMAGES = [
             // Hot dog images (answer: 'hotdog')
@@ -451,6 +452,37 @@
                 url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
                 answer: 'legs',
                 hint: 'Paradise found'
+            },
+            // Beach scenes (answers follow the order in the supplied image pack)
+            {
+                url: 'images/scene-01.png',
+                answer: 'legs',
+                hint: 'Beach scene 1'
+            },
+            {
+                url: 'images/scene-02.png',
+                answer: 'hotdog',
+                hint: 'Beach scene 2'
+            },
+            {
+                url: 'images/scene-03.png',
+                answer: 'hotdog',
+                hint: 'Beach scene 3'
+            },
+            {
+                url: 'images/scene-04.png',
+                answer: 'legs',
+                hint: 'Beach scene 4'
+            },
+            {
+                url: 'images/scene-05.png',
+                answer: 'legs',
+                hint: 'Beach scene 5'
+            },
+            {
+                url: 'images/scene-06.png',
+                answer: 'hotdog',
+                hint: 'Beach scene 6'
             },
         ];
 

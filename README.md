@@ -15,7 +15,7 @@ Get it right and your streak climbs. Get it wrong and it's back to zero. Ten rou
 
 ## ✨ Features
 
-- **10 rounds** of increasingly tricky photos
+- **16 rounds** of increasingly tricky photos, including six new beach scenes
 - **Streak tracking** — hit 3+ in a row for fire
 - **Game-over stats** — percentage, correct count, best streak
 - **Retro game-show soundtrack** — chiptune loop via Web Audio API (toggle with 🔊)
@@ -43,6 +43,7 @@ start index.html        # macOS / Linux: open index.html
 
 ```
 hot-dogs-or-legs/
+├── images/      # Local game images
 ├── index.html   # The entire game — markup, styles, and logic in one file
 └── README.md    # You're reading it
 ```
