@@ -15,7 +15,8 @@ Get it right and your streak climbs. Get it wrong and it's back to zero. Ten rou
 
 ## ✨ Features
 
-- **16 rounds** of increasingly tricky photos, including six new beach scenes
+- **10 rounds** selected from a larger pool of increasingly tricky photos
+- **12 total photos** in the current pool, including six new beach scenes and six additional free Pexels photos
 - **Streak tracking** — hit 3+ in a row for fire
 - **Game-over stats** — percentage, correct count, best streak
 - **Retro game-show soundtrack** — chiptune loop via Web Audio API (toggle with 🔊)
@@ -64,6 +65,8 @@ const IMAGES = [
 ```
 
 The game shuffles them automatically each round.
+
+The game currently keeps a 12-image pool and randomly selects 10 images for each round. The six additional hosted photos come from Pexels and retain their source links in `index.html`.
 
 ## 🎯 Inspiration
 
